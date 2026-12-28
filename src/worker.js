@@ -9,8 +9,11 @@ const FALLBACK = {
   tagline: "",
   links: [
     { label: "nekobox.jp", url: "https://nekobox.jp" },
-    { label: "X @mio_cat1", url: "https://x.com/mio_cat1" },
-    { label: "GitHub mio-cat1", url: "https://github.com/mio-cat1" },
+    { label: "X @tunacat_rk", url: "https://s.nekobox.jp/hnyybe" },
+    { label: "Bluesky kspinkatama.bsky.social", url: "https://bsky.app/profile/kspinkatama.bsky.social" },
+    { label: "サブ @muq__u", url: "https://s.nekobox.jp/h4jv39" },
+    { label: "Zeta", url: "https://s.nekobox.jp/1rqk9o" },
+    { label: "SNS一覧", url: "https://sns.nekobox.jp/tunabox/" },
   ],
   activities: ["Webサイト制作", "人間確認の実験", "プロセカ"],
   news: [{ date: "2026-12-29", title: "プロフィールページを作りました" }],
@@ -26,7 +29,14 @@ function render(p) {
     .map((n) => `<li><time>${esc(n.date)}</time><span>${esc(n.title)}</span></li>`)
     .join("");
   const links = (p.links || [])
-    .map((l) => `<a href="${esc(l.url)}">${esc(l.label)}</a>`)
+    .map((l) => {
+      let host = "";
+      try { host = new URL(l.url).hostname; } catch (_) {}
+      const icon = host
+        ? `<img src="https://www.google.com/s2/favicons?domain=${esc(host)}&sz=64" alt="" width="18" height="18" loading="lazy">`
+        : "";
+      return `<a href="${esc(l.url)}">${icon}${esc(l.label)}</a>`;
+    })
     .join("");
   const acts = (p.activities || [])
     .map((a, i) => `<li><span>0${i + 1}</span>${esc(a)}</li>`)
@@ -59,6 +69,8 @@ function render(p) {
   background:rgba(16,26,54,.42);border:1px solid rgba(160,190,255,.28);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
   nav a:hover{border-color:#8ab4ff}
+  nav a{display:inline-flex;align-items:center;gap:8px}
+  nav img{border-radius:4px}
   footer{margin-top:56px;color:#7d90bd;font-size:13px;letter-spacing:.12em}
 </style></head><body>
 <video class="bg-video" autoplay muted loop playsinline
