@@ -1,18 +1,12 @@
 name = "profile"
 main = "src/worker.js"
+compatibility_date = "2025-12-01"
 
 [assets]
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/api/*", "/admin"]
-compatibility_date = "2025-12-01"
 
-# KV namespace for profile data / news.
-# Create it once in Cloudflare dashboard (or: npx wrangler kv namespace create PROFILE_KV)
-# then replace the id below. Do not commit real secrets.
 [[kv_namespaces]]
 binding = "PROFILE_KV"
 id = "e15e30a92a194344947ecd55b02acb2c"
-
-# Optional custom domain, e.g. profile.nekobox.jp
-# routes = [{ pattern = "profile.nekobox.jp", custom_domain = true }]
