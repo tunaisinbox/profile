@@ -287,7 +287,7 @@ $("linkBtn").onclick = () => {
 };
 function richInto(el, text) {
   el.textContent = "";
-  const re = /\*\*([^*]+)\*\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+  const re = /\\*\\*([^*]+)\\*\\*|\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g;
   let last = 0, m;
   while ((m = re.exec(text))) {
     el.append(document.createTextNode(text.slice(last, m.index)));
@@ -321,8 +321,8 @@ function renderEditor() {
   $("newsList").textContent = "";
   (profile.news || []).forEach((n) => $("newsList").append(newsCard(n)));
   $("hitokoto").value = profile.hitokoto || "";
-  $("likes").value = (profile.likes || []).join("\n");
-  $("dislikes").value = (profile.dislikes || []).join("\n");
+  $("likes").value = (profile.likes || []).join("\\n");
+  $("dislikes").value = (profile.dislikes || []).join("\\n");
 }
 $("addNews").onclick = () => {
   const today = new Date(); const pad = (x) => String(x).padStart(2, "0");
@@ -346,8 +346,8 @@ $("save").onclick = async () => {
     body: card.querySelector(".n-body").value.trim(),
   })).filter((n) => n.title || n.body);
   const payload = { news, hitokoto: $("hitokoto").value.trim(),
-    likes: $("likes").value.split("\n").map((x) => x.trim()).filter(Boolean),
-    dislikes: $("dislikes").value.split("\n").map((x) => x.trim()).filter(Boolean) };
+    likes: $("likes").value.split("\\n").map((x) => x.trim()).filter(Boolean),
+    dislikes: $("dislikes").value.split("\\n").map((x) => x.trim()).filter(Boolean) };
   $("saveMsg").textContent = "保存中…";
   const r = await fetch("/api/admin/save", { method: "POST",
     headers: { "content-type": "application/json", authorization: "Bearer " + token },
