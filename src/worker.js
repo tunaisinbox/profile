@@ -95,7 +95,16 @@ function render(p) {
   nav a{color:#eef2ff;text-decoration:none;padding:12px 20px;border-radius:999px;
   background:rgba(16,26,54,.42);border:1px solid rgba(160,190,255,.28);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-  nav a:hover{border-color:#8ab4ff}
+  nav a{transition:transform .45s cubic-bezier(.34,1.56,.64,1),border-color .3s,background .3s}
+  nav a:hover{border-color:#8ab4ff;transform:scale(1.05)}
+  nav a:active{transform:scale(.96)}
+  .card{position:relative;overflow:hidden}
+  .card::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.09) 45%,transparent 60%);
+  background-size:250% 100%;animation:shimmer 7s ease-in-out infinite}
+  @keyframes shimmer{0%{background-position:120% 0}55%,100%{background-position:-120% 0}}
+  .topbar{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+  .topbar:hover{transform:translateX(-50%) scale(1.02)}
   nav a{display:inline-flex;align-items:center;gap:8px}
   nav img{border-radius:4px}
   footer{margin-top:56px;color:#7d90bd;font-size:13px;letter-spacing:.12em}
