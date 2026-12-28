@@ -62,9 +62,18 @@ function render(p) {
   .bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
   .bg-shade{position:fixed;inset:0;z-index:-1;
   background:linear-gradient(180deg,rgba(6,11,26,.45),rgba(6,11,26,.78))}
-  main{max-width:760px;margin:0 auto;padding:12vh 24px 64px}
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
+  padding:16px 28px;background:rgba(6,11,26,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(160,190,255,.18)}
+  .logo{font-weight:700;letter-spacing:.06em}
+  .topnav{display:flex;gap:22px}
+  .topnav a{color:#dbe6ff;text-decoration:none;font-size:14px}
+  .topnav a:first-child{color:#8ab4ff;border-bottom:2px solid #8ab4ff;padding-bottom:3px}
+  main{max-width:760px;margin:0 auto;padding:18vh 24px 64px}
   h1{font-size:clamp(44px,9vw,84px);letter-spacing:.08em;margin:0;font-weight:600}
   .reading{color:#9db4e8;letter-spacing:.35em;margin-top:10px}
+  .scroll-cue{margin-top:48px;color:#cfe0ff;letter-spacing:.5em;font-size:12px}
+  .scroll-cue span{display:block;margin-top:6px;letter-spacing:.2em;color:#8ab4ff}
   .card{margin-top:40px;padding:28px;border-radius:20px;
   background:rgba(16,26,54,.42);border:1px solid rgba(160,190,255,.28);
   backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
@@ -92,9 +101,13 @@ function render(p) {
 <div id="loader"><div><div class="name">${esc(p.name)}</div><div class="bar"><i></i></div></div></div>
 <video class="bg-video" id="bgv" autoplay muted loop playsinline preload="auto"
   src="https://cdn-nekobox.cc.cd/files/1798485859176-13720434_3840_2160_60fps.mp4"></video>
-<div class="bg-shade"></div><main>
+<div class="bg-shade"></div>
+<header class="topbar"><span class="logo">mio🐾nekobox.jp</span>
+<nav class="topnav"><a href="/">ホーム</a><a href="https://nekobox.jp">nekobox.jp</a><a href="https://sns.nekobox.jp/tunabox/">SNS</a></nav></header>
+<main>
   <h1>${esc(p.name)}</h1>
   <div class="reading">${esc(p.reading)}</div>
+  <div class="scroll-cue">SCROLL<span>⌄⌄⌄</span></div>
   ${p.tagline ? `<p>${esc(p.tagline)}</p>` : ""}
   <section class="card"><h2>お知らせ</h2><ul>${news}</ul></section>
   ${p.hitokoto ? `<section class="card"><h2>一言</h2><p>${esc(p.hitokoto)}</p></section>` : ""}
