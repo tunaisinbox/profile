@@ -15,7 +15,9 @@ const FALLBACK = {
     { label: "Zeta", url: "https://s.nekobox.jp/1rqk9o" },
     { label: "SNS一覧", url: "https://sns.nekobox.jp/tunabox/" },
   ],
-  activities: ["Webサイト制作", "人間確認の実験", "プロセカ"],
+  likes: ["プロセカ"],
+  dislikes: [],
+  hitokoto: "",
   news: [{ date: "2026-12-29", title: "プロフィールページを作りました" }],
 };
 
@@ -38,9 +40,7 @@ function render(p) {
       return `<a href="${esc(l.url)}">${icon}${esc(l.label)}</a>`;
     })
     .join("");
-  const acts = (p.activities || [])
-    .map((a, i) => `<li><span>0${i + 1}</span>${esc(a)}</li>`)
-    .join("");
+  const list = (arr) => (arr || []).map((a) => `<li>${esc(a)}</li>`).join("");
   return `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -80,10 +80,50 @@ function render(p) {
   <div class="reading">${esc(p.reading)}</div>
   ${p.tagline ? `<p>${esc(p.tagline)}</p>` : ""}
   <section class="card"><h2>お知らせ</h2><ul>${news}</ul></section>
-  <section class="card"><h2>やっていること</h2><ul class="acts">${acts}</ul></section>
+  ${p.hitokoto ? `<section class="card"><h2>一言</h2><p>${esc(p.hitokoto)}</p></section>` : ""}
+  <section class="card"><h2>好きなもの</h2><ul>${list(p.likes)}</ul></section>
+  <section class="card"><h2>嫌いなもの</h2><ul>${list(p.dislikes)}</ul></section>
   <nav>${links}</nav>
   <footer>© ${esc(p.name)} — nekobox.jp</footer>
 </main></body></html>`;
+}
+
+
+function adminPage(p) {
+  const lines = (arr) => esc((arr || []).join("\n"));
+  return `<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>admin</title>
+<style>
+  body{margin:0;min-height:100vh;color:#eef2ff;background:#060b1a;
+  font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif}
+  main{max-width:640px;margin:0 auto;padding:48px 20px}
+  label{display:block;margin-top:20px;color:#8ab4ff;font-size:13px;letter-spacing:.2em}
+  input,textarea{width:100%;margin-top:8px;padding:12px;border-radius:12px;box-sizing:border-box;
+  border:1px solid rgba(160,190,255,.3);background:rgba(16,26,54,.5);color:#eef2ff}
+  button{margin-top:24px;padding:13px 28px;border-radius:999px;border:0;
+  background:#2b4c9b;color:#fff;font-weight:600;cursor:pointer}
+</style></head><body><main>
+<h1>admin</h1>
+<form method="POST" action="/admin">
+  <label>一言<input name="hitokoto" value="${esc(p.hitokoto || "")}"></label>
+  <label>好きなもの（1行に1つ）<textarea name="likes" rows="5">${lines(p.likes)}</textarea></label>
+  <label>嫌いなもの（1行に1つ）<textarea name="dislikes" rows="5">${lines(p.dislikes)}</textarea></label>
+  <label>お知らせ（日付 | タイトル、1行に1つ）<textarea name="news" rows="5">${esc((p.news||[]).map(n=>n.date+" | "+n.title).join("\n"))}</textarea></label>
+  <button>保存</button>
+</form>
+</main></body></html>`;
+}
+
+function checkBasicAuth(request, env) {
+  const header = request.headers.get("authorization") || "";
+  if (!header.startsWith("Basic ")) return false;
+  try {
+    const [user, pass] = atob(header.slice(6)).split(/:(.*)/s).slice(0, 2);
+    return user === (env.ADMIN_USER || "admin") &&
+      !!env.ADMIN_PASSWORD && pass === env.ADMIN_PASSWORD;
+  } catch (_) { return false; }
 }
 
 export default {
@@ -95,6 +135,33 @@ export default {
       if (raw) profile = { ...FALLBACK, ...JSON.parse(raw) };
     } catch (_) { /* fall back silently */ }
 
+    if (url.pathname === "/admin") {
+      if (!checkBasicAuth(request, env)) {
+        return new Response("Authentication required", {
+          status: 401,
+          headers: { "www-authenticate": 'Basic realm="admin", charset="UTF-8"' },
+        });
+      }
+      if (request.method === "POST") {
+        const form = await request.formData();
+        const split = (v) => String(v || "").split("\n").map(s => s.trim()).filter(Boolean);
+        profile = { ...profile,
+          hitokoto: String(form.get("hitokoto") || ""),
+          likes: split(form.get("likes")),
+          dislikes: split(form.get("dislikes")),
+          news: split(form.get("news")).map(line => {
+            const [date, ...rest] = line.split("|").map(s => s.trim());
+            return { date, title: rest.join(" | ") };
+          }),
+        };
+        await env.PROFILE_KV.put("profile", JSON.stringify(profile));
+        return Response.redirect(url.origin + "/", 303);
+      }
+      return new Response(adminPage(profile), {
+        headers: { "content-type": "text/html; charset=utf-8",
+          "cache-control": "no-store" },
+      });
+    }
     if (url.pathname === "/api/profile") {
       return Response.json(profile, {
         headers: { "cache-control": "public, max-age=60" },
