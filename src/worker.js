@@ -45,6 +45,7 @@ function render(p) {
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(p.name)}</title>
+<link rel="preload" as="video" href="https://cdn-nekobox.cc.cd/files/1798485859176-13720434_3840_2160_60fps.mp4">
 <style>
   *{box-sizing:border-box} body{margin:0;min-height:100vh;color:#eef2ff;
   font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;
@@ -72,8 +73,16 @@ function render(p) {
   nav a{display:inline-flex;align-items:center;gap:8px}
   nav img{border-radius:4px}
   footer{margin-top:56px;color:#7d90bd;font-size:13px;letter-spacing:.12em}
+  #loader{position:fixed;inset:0;z-index:10;display:grid;place-items:center;
+  background:#060b1a;transition:opacity .8s ease}
+  #loader.done{opacity:0;pointer-events:none}
+  #loader .name{font-size:28px;letter-spacing:.35em;color:#eef2ff}
+  #loader .bar{width:160px;height:2px;margin:20px auto 0;background:rgba(138,180,255,.25);overflow:hidden}
+  #loader .bar i{display:block;height:100%;width:40%;background:#8ab4ff;animation:slide 1.1s ease-in-out infinite}
+  @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(400%)}}
 </style></head><body>
-<video class="bg-video" autoplay muted loop playsinline
+<div id="loader"><div><div class="name">${esc(p.name)}</div><div class="bar"><i></i></div></div></div>
+<video class="bg-video" id="bgv" autoplay muted loop playsinline preload="auto"
   src="https://cdn-nekobox.cc.cd/files/1798485859176-13720434_3840_2160_60fps.mp4"></video>
 <div class="bg-shade"></div><main>
   <h1>${esc(p.name)}</h1>
@@ -85,7 +94,13 @@ function render(p) {
   <section class="card"><h2>嫌いなもの</h2><ul>${list(p.dislikes)}</ul></section>
   <nav>${links}</nav>
   <footer>© ${esc(p.name)} — nekobox.jp</footer>
-</main></body></html>`;
+</main>
+<script>
+  const v = document.getElementById("bgv"), l = document.getElementById("loader");
+  const done = () => l.classList.add("done");
+  v.addEventListener("canplay", done, { once: true });
+  setTimeout(done, 4000);
+</script></body></html>`;
 }
 
 
@@ -113,7 +128,13 @@ function adminPage(p) {
   <label>お知らせ（日付 | タイトル、1行に1つ）<textarea name="news" rows="5">${esc((p.news||[]).map(n=>n.date+" | "+n.title).join("\n"))}</textarea></label>
   <button>保存</button>
 </form>
-</main></body></html>`;
+</main>
+<script>
+  const v = document.getElementById("bgv"), l = document.getElementById("loader");
+  const done = () => l.classList.add("done");
+  v.addEventListener("canplay", done, { once: true });
+  setTimeout(done, 4000);
+</script></body></html>`;
 }
 
 function checkBasicAuth(request, env) {
