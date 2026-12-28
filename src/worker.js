@@ -124,10 +124,12 @@ function render(p) {
   <div class="hero"><h1>${esc(p.name)}</h1>
   <div class="reading">${esc(p.reading)}</div>
   <div class="scroll-cue">SCROLL<span>⌄⌄⌄</span></div></div>
-  <div class="block"><section class="card"><h2>お知らせ</h2><ul>${news}</ul></section></div>
-  ${p.hitokoto ? `<div class="block"><section class="card"><h2>一言</h2><p>${esc(p.hitokoto)}</p></section></div>` : ""}
-  <div class="block"><section class="card"><h2>好きなもの</h2><ul>${list(p.likes)}</ul></section></div>
-  <div class="block"><section class="card"><h2>嫌いなもの</h2><ul>${list(p.dislikes)}</ul></section></div>
+  <div class="block">
+    <section class="card"><h2>お知らせ</h2><ul>${news}</ul></section>
+    ${p.hitokoto ? `<section class="card"><h2>一言</h2><p>${esc(p.hitokoto)}</p></section>` : ""}
+    <section class="card"><h2>好きなもの</h2><ul>${list(p.likes)}</ul></section>
+    <section class="card"><h2>嫌いなもの</h2><ul>${list(p.dislikes)}</ul></section>
+  </div>
   <div class="block"><section class="card"><h2>SNS</h2><nav>${links}</nav></section>
   <footer>© ${esc(p.name)}</footer></div>
 </main>
