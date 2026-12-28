@@ -40,6 +40,9 @@ function render(p) {
   font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;
   background:radial-gradient(1200px 800px at 80% -10%,#1b2a52,transparent),
   linear-gradient(160deg,#060b1a,#0a1230 55%,#060b1a);}
+  .bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+  .bg-shade{position:fixed;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(6,11,26,.45),rgba(6,11,26,.78))}
   main{max-width:760px;margin:0 auto;padding:12vh 24px 64px}
   h1{font-size:clamp(44px,9vw,84px);letter-spacing:.08em;margin:0;font-weight:600}
   .reading{color:#9db4e8;letter-spacing:.35em;margin-top:10px}
@@ -57,7 +60,10 @@ function render(p) {
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
   nav a:hover{border-color:#8ab4ff}
   footer{margin-top:56px;color:#7d90bd;font-size:13px;letter-spacing:.12em}
-</style></head><body><main>
+</style></head><body>
+<video class="bg-video" autoplay muted loop playsinline
+  src="https://cdn-nekobox.cc.cd/files/1798485859176-13720434_3840_2160_60fps.mp4"></video>
+<div class="bg-shade"></div><main>
   <h1>${esc(p.name)}</h1>
   <div class="reading">${esc(p.reading)}</div>
   ${p.tagline ? `<p>${esc(p.tagline)}</p>` : ""}
