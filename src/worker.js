@@ -63,13 +63,13 @@ function render(p) {
   .bg-shade{position:fixed;inset:0;z-index:-1;
   background:linear-gradient(180deg,rgba(6,11,26,.45),rgba(6,11,26,.78))}
   .topbar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
-  padding:16px 28px;background:rgba(6,11,26,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  padding:16px 28px;background:rgba(6,11,26,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border-bottom:1px solid rgba(160,190,255,.18)}
   .logo{font-weight:700;letter-spacing:.06em}
   .topnav{display:flex;gap:22px}
   .topnav a{color:#dbe6ff;text-decoration:none;font-size:14px}
   .topnav a:first-child{color:#8ab4ff;border-bottom:2px solid #8ab4ff;padding-bottom:3px}
-  main{max-width:760px;margin:0 auto;padding:18vh 24px 64px}
+  main{max-width:760px;margin:0 auto;padding:22vh 24px 64px}
   h1{font-size:clamp(44px,9vw,84px);letter-spacing:.08em;margin:0;font-weight:600}
   .reading{color:#9db4e8;letter-spacing:.35em;margin-top:10px}
   .scroll-cue{margin-top:48px;color:#cfe0ff;letter-spacing:.5em;font-size:12px}
@@ -90,6 +90,17 @@ function render(p) {
   nav a{display:inline-flex;align-items:center;gap:8px}
   nav img{border-radius:4px}
   footer{margin-top:56px;color:#7d90bd;font-size:13px;letter-spacing:.12em}
+  @media (max-width:640px){
+    .topbar{padding:12px 16px}
+    .topnav{gap:14px}
+    .topnav a{font-size:13px}
+    .logo{font-size:14px}
+    main{padding:15vh 16px 48px}
+    h1{font-size:52px}
+    .card{padding:20px;margin-top:24px}
+    nav{gap:8px}
+    nav a{padding:10px 14px;font-size:14px}
+  }
   #loader{position:fixed;inset:0;z-index:10;display:grid;place-items:center;
   background:#060b1a;transition:opacity .8s ease}
   #loader.done{opacity:0;pointer-events:none}
@@ -120,7 +131,16 @@ function render(p) {
   const v = document.getElementById("bgv"), l = document.getElementById("loader");
   const done = () => l.classList.add("done");
   v.addEventListener("canplay", done, { once: true });
-  v.play().catch(() => {});
+  const play = () => v.play().catch(() => {});
+  play();
+  v.addEventListener("ended", () => { v.currentTime = 0; play(); });
+  addEventListener("scroll", () => {
+    const y = Math.min(scrollY / 600, 1);
+    v.style.filter = "blur(" + (y * 14) + "px) brightness(" + (1 - y * .35) + ")";
+  }, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && v.paused) play();
+  });
   document.addEventListener("contextmenu", (e) => e.preventDefault());
   setTimeout(done, 4000);
 </script></body></html>`;
@@ -156,7 +176,16 @@ function adminPage(p) {
   const v = document.getElementById("bgv"), l = document.getElementById("loader");
   const done = () => l.classList.add("done");
   v.addEventListener("canplay", done, { once: true });
-  v.play().catch(() => {});
+  const play = () => v.play().catch(() => {});
+  play();
+  v.addEventListener("ended", () => { v.currentTime = 0; play(); });
+  addEventListener("scroll", () => {
+    const y = Math.min(scrollY / 600, 1);
+    v.style.filter = "blur(" + (y * 14) + "px) brightness(" + (1 - y * .35) + ")";
+  }, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && v.paused) play();
+  });
   document.addEventListener("contextmenu", (e) => e.preventDefault());
   setTimeout(done, 4000);
 </script></body></html>`;
