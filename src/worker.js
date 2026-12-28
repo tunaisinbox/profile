@@ -174,6 +174,8 @@ function render(p) {
 </script></body></html>`;
 }
 
+const lines = (arr) => esc((arr || []).join("\n"));
+
 function renderAdmin(p) {
   return `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
@@ -241,7 +243,7 @@ export default {
         await env.PROFILE_KV.put("profile", JSON.stringify(profile));
         return Response.redirect(url.origin + "/", 303);
       }
-      return new Response(adminPage(profile), {
+      return new Response(renderAdmin(profile), {
         headers: { "content-type": "text/html; charset=utf-8",
           "cache-control": "no-store" },
       });
