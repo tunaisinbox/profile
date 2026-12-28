@@ -8,12 +8,18 @@ const FALLBACK = {
   reading: "あまね みお",
   tagline: "",
   links: [
-    { label: "nekobox.jp", url: "https://nekobox.jp" },
-    { label: "X @tunacat_rk", url: "https://s.nekobox.jp/hnyybe" },
-    { label: "Bluesky kspinkatama.bsky.social", url: "https://bsky.app/profile/kspinkatama.bsky.social" },
-    { label: "サブ @muq__u", url: "https://s.nekobox.jp/h4jv39" },
-    { label: "Zeta", url: "https://s.nekobox.jp/1rqk9o" },
-    { label: "SNS一覧", url: "https://sns.nekobox.jp/tunabox/" },
+    { label: "nekobox.jp", url: "https://nekobox.jp",
+      icon: "https://unavatar.io/nekobox.jp" },
+    { label: "X @tunacat_rk", url: "https://s.nekobox.jp/hnyybe",
+      icon: "https://unavatar.io/twitter/tunacat_rk" },
+    { label: "Bluesky", url: "https://bsky.app/profile/kspinkatama.bsky.social",
+      icon: "https://unavatar.io/bluesky/kspinkatama.bsky.social" },
+    { label: "X サブ @muq__u", url: "https://s.nekobox.jp/h4jv39",
+      icon: "https://unavatar.io/twitter/muq__u" },
+    { label: "Zeta", url: "https://s.nekobox.jp/1rqk9o",
+      icon: "https://unavatar.io/s.nekobox.jp" },
+    { label: "SNS一覧", url: "https://sns.nekobox.jp/tunabox/",
+      icon: "https://unavatar.io/sns.nekobox.jp" },
   ],
   likes: ["プロセカ"],
   dislikes: [],
@@ -34,8 +40,10 @@ function render(p) {
     .map((l) => {
       let host = "";
       try { host = new URL(l.url).hostname; } catch (_) {}
-      const icon = host
-        ? `<img src="https://www.google.com/s2/favicons?domain=${esc(host)}&sz=64" alt="" width="18" height="18" loading="lazy">`
+      const iconSrc = l.icon || (host
+        ? `https://unavatar.io/${esc(host)}` : "");
+      const icon = iconSrc
+        ? `<img src="${esc(iconSrc)}" alt="" width="22" height="22" loading="lazy" style="border-radius:50%">`
         : "";
       return `<a href="${esc(l.url)}">${icon}${esc(l.label)}</a>`;
     })
