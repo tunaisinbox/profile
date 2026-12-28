@@ -55,7 +55,7 @@ function render(p) {
 <title>${esc(p.name)}</title>
 <link rel="preload" as="video" href="https://cdn-nekobox.cc.cd/files/shibuya">
 <style>
-  *{box-sizing:border-box;-webkit-user-select:none;user-select:none} html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+  *{box-sizing:border-box;-webkit-user-select:none;user-select:none} html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
   body{margin:0;min-height:100vh;color:#eef2ff;
   font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;
   background:radial-gradient(1200px 800px at 80% -10%,#1b2a52,transparent),
@@ -157,7 +157,7 @@ function adminPage(p) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>admin</title>
 <style>
-  html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+  html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
   body{margin:0;min-height:100vh;color:#eef2ff;background:#060b1a;
   font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif}
   main{max-width:640px;margin:0 auto;padding:48px 20px}
