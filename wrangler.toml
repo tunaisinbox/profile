@@ -1,6 +1,6 @@
 name = "profile"
 main = "src/worker.js"
-compatibility_date = "2026-12-29"
+compatibility_date = "2025-12-01"
 
 # KV namespace for profile data / news.
 # Create it once in Cloudflare dashboard (or: npx wrangler kv namespace create PROFILE_KV)
