@@ -69,7 +69,9 @@ function render(p) {
   .topnav{display:flex;gap:22px}
   .topnav a{color:#dbe6ff;text-decoration:none;font-size:14px}
   .topnav a:first-child{color:#8ab4ff;border-bottom:2px solid #8ab4ff;padding-bottom:3px}
-  main{max-width:760px;margin:0 auto;padding:22vh 24px 64px}
+  main{max-width:760px;margin:0 auto;padding:0 24px 64px}
+  .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+  .block{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:80px 0}
   h1{font-size:clamp(44px,9vw,84px);letter-spacing:.08em;margin:0;font-weight:600}
   .reading{color:#9db4e8;letter-spacing:.35em;margin-top:10px}
   .scroll-cue{margin-top:48px;color:#cfe0ff;letter-spacing:.5em;font-size:12px}
@@ -116,14 +118,14 @@ function render(p) {
 <header class="topbar"><span class="logo">mio🐾nekobox.jp</span>
 <nav class="topnav"><a href="/">ホーム</a><a href="https://nekobox.jp">nekobox.jp</a><a href="https://sns.nekobox.jp/tunabox/">SNS</a></nav></header>
 <main>
-  <h1>${esc(p.name)}</h1>
+  <div class="hero"><h1>${esc(p.name)}</h1>
   <div class="reading">${esc(p.reading)}</div>
-  <div class="scroll-cue">SCROLL<span>⌄⌄⌄</span></div>
+  <div class="scroll-cue">SCROLL<span>⌄⌄⌄</span></div></div>
   ${p.tagline ? `<p>${esc(p.tagline)}</p>` : ""}
-  <section class="card"><h2>お知らせ</h2><ul>${news}</ul></section>
+  <div class="block"><section class="card"><h2>お知らせ</h2><ul>${news}</ul></section></div>
   ${p.hitokoto ? `<section class="card"><h2>一言</h2><p>${esc(p.hitokoto)}</p></section>` : ""}
-  <section class="card"><h2>好きなもの</h2><ul>${list(p.likes)}</ul></section>
-  <section class="card"><h2>嫌いなもの</h2><ul>${list(p.dislikes)}</ul></section>
+  <div class="block"><section class="card"><h2>好きなもの</h2><ul>${list(p.likes)}</ul></section></div>
+  <div class="block"><section class="card"><h2>嫌いなもの</h2><ul>${list(p.dislikes)}</ul></section></div>
   <nav>${links}</nav>
   <footer>© ${esc(p.name)} — nekobox.jp</footer>
 </main>
