@@ -53,7 +53,7 @@ function render(p) {
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(p.name)}</title>
-<link rel="preload" as="video" href="https://cdn-nekobox.cc.cd/files/1798485859176-13720434_3840_2160_60fps.mp4">
+<link rel="preload" as="video" href="https://cdn-nekobox.cc.cd/files/shibuya">
 <style>
   *{box-sizing:border-box;-webkit-user-select:none;user-select:none} body{margin:0;min-height:100vh;color:#eef2ff;
   font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;
@@ -111,7 +111,7 @@ function render(p) {
 </style></head><body>
 <div id="loader"><div><div class="name">${esc(p.name)}</div><div class="bar"><i></i></div></div></div>
 <video class="bg-video" id="bgv" autoplay muted loop playsinline preload="auto"
-  src="https://cdn-nekobox.cc.cd/files/1798485859176-13720434_3840_2160_60fps.mp4"></video>
+  src="https://cdn-nekobox.cc.cd/files/shibuya"></video>
 <div class="bg-shade"></div>
 <header class="topbar"><span class="logo">mio🐾nekobox.jp</span>
 <nav class="topnav"><a href="/">ホーム</a><a href="https://nekobox.jp">nekobox.jp</a><a href="https://sns.nekobox.jp/tunabox/">SNS</a></nav></header>
