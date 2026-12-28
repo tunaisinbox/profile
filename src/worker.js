@@ -55,7 +55,8 @@ function render(p) {
 <title>${esc(p.name)}</title>
 <link rel="preload" as="video" href="https://cdn-nekobox.cc.cd/files/shibuya">
 <style>
-  *{box-sizing:border-box;-webkit-user-select:none;user-select:none} body{margin:0;min-height:100vh;color:#eef2ff;
+  *{box-sizing:border-box;-webkit-user-select:none;user-select:none} html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+  body{margin:0;min-height:100vh;color:#eef2ff;
   font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;
   background:radial-gradient(1200px 800px at 80% -10%,#1b2a52,transparent),
   linear-gradient(160deg,#060b1a,#0a1230 55%,#060b1a);}
@@ -70,8 +71,8 @@ function render(p) {
   .topnav a{color:#dbe6ff;text-decoration:none;font-size:14px}
   .topnav a:first-child{color:#8ab4ff;border-bottom:2px solid #8ab4ff;padding-bottom:3px}
   main{max-width:760px;margin:0 auto;padding:0 24px 64px}
-  .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center}
-  .block{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:80px 0}
+  .hero{scroll-snap-align:start;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+  .block{scroll-snap-align:start;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:80px 0}
   h1{font-size:clamp(44px,9vw,84px);letter-spacing:.08em;margin:0;font-weight:600}
   .reading{color:#9db4e8;letter-spacing:.35em;margin-top:10px}
   .scroll-cue{margin-top:48px;color:#cfe0ff;letter-spacing:.5em;font-size:12px}
@@ -156,6 +157,7 @@ function adminPage(p) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>admin</title>
 <style>
+  html{scroll-snap-type:y proximity;scroll-behavior:smooth}
   body{margin:0;min-height:100vh;color:#eef2ff;background:#060b1a;
   font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif}
   main{max-width:640px;margin:0 auto;padding:48px 20px}
