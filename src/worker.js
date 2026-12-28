@@ -217,144 +217,244 @@ function adminPage() {
 <title>admin</title>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;color:#eef2ff;background:linear-gradient(160deg,#060b1a,#0a1230 55%,#060b1a);min-height:100vh;
+  body{margin:0;color:#eef2ff;background:#060b1a;min-height:100vh;
   font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif}
-  main{max-width:720px;margin:0 auto;padding:48px 20px 80px}
-  h1{letter-spacing:.2em;font-weight:600}
-  label{display:block;margin-top:18px;color:#8ab4ff;font-size:13px;letter-spacing:.2em}
+  main{max-width:640px;margin:0 auto;padding:0 0 80px}
+  .topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;
+  padding:14px 16px;background:rgba(6,11,26,.82);backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(160,190,255,.14)}
+  .topbar .spacer{flex:1}
+  .icon-btn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#eef2ff;
+  font-size:20px;cursor:pointer;display:grid;place-items:center}
+  .icon-btn:active{background:rgba(138,180,255,.16)}
+  .pill{padding:9px 20px;border-radius:999px;border:0;background:#2b4c9b;color:#fff;
+  font-weight:700;cursor:pointer;font-size:15px}
+  .pill:disabled{opacity:.45}
+  .pill.ghost{background:rgba(16,26,54,.6);border:1px solid rgba(160,190,255,.3)}
+  section{padding:20px 16px}
+  label{display:block;margin-top:18px;color:#8ab4ff;font-size:13px;letter-spacing:.18em}
   input,textarea{width:100%;margin-top:8px;padding:12px;border-radius:12px;
   border:1px solid rgba(160,190,255,.3);background:rgba(16,26,54,.55);color:#eef2ff;font:inherit}
-  textarea{line-height:1.6}
-  button{padding:11px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.25);
-  background:rgba(43,76,155,.85);color:#fff;font-weight:600;cursor:pointer}
-  button.ghost{background:rgba(16,26,54,.5)}
-  button.danger{background:rgba(120,30,45,.75)}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
-  .card{margin-top:18px;padding:20px;border-radius:20px;border:1px solid rgba(160,190,255,.22);
-  background:rgba(16,26,54,.42);backdrop-filter:blur(12px)}
   .hint{color:#9db4e8;font-size:13px;line-height:1.7}
-  .msg{margin-top:16px;color:#a8c8ff;min-height:1.4em}
-  .preview{margin-top:12px;padding:14px;border-radius:14px;background:rgba(6,11,26,.55);line-height:1.7;white-space:pre-wrap}
-  .preview a{color:#8ab4ff}
+  .msg{margin-top:14px;color:#a8c8ff;min-height:1.4em}
   [hidden]{display:none!important}
+  .post{display:flex;gap:12px;padding:16px;border-bottom:1px solid rgba(160,190,255,.12);position:relative}
+  .avatar{width:44px;height:44px;border-radius:50%;flex:none;object-fit:cover;background:#16264f}
+  .post-main{flex:1;min-width:0}
+  .post-head{display:flex;align-items:baseline;gap:8px}
+  .post-name{font-weight:700}
+  .post-date{color:#8ea3cc;font-size:13px}
+  .post-title{margin-top:3px;font-size:16px;line-height:1.55;overflow-wrap:anywhere}
+  .post-body{margin-top:5px;color:#d7e2fb;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+  .post a{color:#8ab4ff}
+  .dots{margin-left:auto}
+  .menu{position:absolute;top:48px;right:12px;z-index:6;min-width:170px;padding:6px;
+  border-radius:16px;background:rgba(13,22,48,.97);border:1px solid rgba(160,190,255,.22);
+  box-shadow:0 16px 44px rgba(0,0,0,.5)}
+  .menu button{display:block;width:100%;text-align:left;padding:11px 14px;border:0;border-radius:10px;
+  background:transparent;color:#eef2ff;font-size:15px;cursor:pointer}
+  .menu button:active{background:rgba(138,180,255,.16)}
+  .menu button.danger{color:#ff8fa3}
+  .empty{padding:44px 16px;text-align:center;color:#8ea3cc}
+  .compose{position:fixed;inset:0;z-index:10;background:#060b1a;display:flex;flex-direction:column}
+  .compose-body{flex:1;overflow:auto;padding:18px 16px}
+  .compose-row{display:flex;gap:12px}
+  .compose-fields{flex:1;min-width:0}
+  .compose-fields input,.compose-fields textarea{border:0;background:transparent;padding:6px 0;margin:0;border-radius:0;outline:none}
+  .compose-fields .c-title{font-size:19px;font-weight:600}
+  .compose-fields .c-body{font-size:17px;line-height:1.65;min-height:150px;resize:vertical}
+  .compose-fields input::placeholder,.compose-fields textarea::placeholder{color:#7286ad}
+  .toolbar{display:flex;align-items:center;gap:6px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+  border-top:1px solid rgba(160,190,255,.14);background:rgba(6,11,26,.92)}
+  .tool{height:40px;min-width:44px;padding:0 12px;border-radius:999px;border:0;background:transparent;
+  color:#8ab4ff;font-size:16px;font-weight:700;cursor:pointer}
+  .tool:active{background:rgba(138,180,255,.16)}
+  .toolbar input[type=date]{width:auto;margin:0;padding:8px 10px;border:0;background:transparent;color:#8ab4ff}
+  .profile-box{border-top:1px solid rgba(160,190,255,.14)}
 </style></head><body><main>
-<h1>admin</h1>
 <section id="loginView">
+  <h1 style="letter-spacing:.2em">admin</h1>
   <p class="hint">ログインはこの画面だけ有効です。リロードすると、もう一度ログインが必要です。</p>
   <form id="loginForm">
     <label>ユーザー名<input id="user" autocomplete="username" value="admin"></label>
     <label>パスワード<input id="pass" type="password" autocomplete="current-password"></label>
-    <div class="row"><button>ログイン</button></div>
+    <div style="margin-top:22px"><button class="pill">ログイン</button></div>
     <div class="msg" id="loginMsg"></div>
   </form>
 </section>
-<section id="editorView" hidden>
-  <div class="row" style="justify-content:space-between">
+
+<div id="editorView" hidden>
+  <div class="topbar">
+    <button class="icon-btn" id="logout" type="button" aria-label="ログアウト">×</button>
     <strong>お知らせ</strong>
-    <span><button class="ghost" id="addNews" type="button">＋ 新規投稿</button>
-    <button class="ghost" id="logout" type="button">ログアウト</button></span>
+    <span class="spacer"></span>
+    <button class="pill" id="newPost" type="button">ポストする</button>
   </div>
-  <p class="hint">太字は **文字**、リンクは [文字](https://example.com) と書けます。タイトルにも本文にも使えます。</p>
-  <div class="row">
-    <button class="ghost" id="boldBtn" type="button">太字にする</button>
-    <button class="ghost" id="linkBtn" type="button">リンクにする</button>
+  <div id="timeline"></div>
+  <section class="profile-box">
+    <strong>プロフィール</strong>
+    <label>一言<input id="hitokoto"></label>
+    <label>好きなもの（1行に1つ）<textarea id="likes" rows="3"></textarea></label>
+    <label>嫌いなもの（1行に1つ）<textarea id="dislikes" rows="3"></textarea></label>
+    <div style="margin-top:20px"><button class="pill ghost" id="saveProfile" type="button">保存</button></div>
+    <div class="msg" id="saveMsg"></div>
+  </section>
+</div>
+
+<div class="compose" id="composeView" hidden>
+  <div class="topbar">
+    <button class="icon-btn" id="composeClose" type="button" aria-label="閉じる">×</button>
+    <span class="spacer"></span>
+    <button class="pill" id="composeSave" type="button">ポストする</button>
   </div>
-  <div id="newsList"></div>
-  <label>一言<input id="hitokoto"></label>
-  <label>好きなもの（1行に1つ）<textarea id="likes" rows="4"></textarea></label>
-  <label>嫌いなもの（1行に1つ）<textarea id="dislikes" rows="4"></textarea></label>
-  <div class="row"><button id="save" type="button">保存する</button></div>
-  <div class="msg" id="saveMsg"></div>
-</section>
+  <div class="compose-body">
+    <div class="compose-row">
+      <img class="avatar" src="https://unavatar.io/twitter/tunacat_rk" alt="">
+      <div class="compose-fields">
+        <input class="c-title" id="cTitle" placeholder="タイトル">
+        <textarea class="c-body" id="cBody" placeholder="いまどうしてる？"></textarea>
+      </div>
+    </div>
+    <div class="msg" id="composeMsg"></div>
+  </div>
+  <div class="toolbar">
+    <button class="tool" id="boldBtn" type="button" aria-label="太字">B</button>
+    <button class="tool" id="linkBtn" type="button">リンク</button>
+    <span class="spacer" style="flex:1"></span>
+    <input type="date" id="cDate" aria-label="日付">
+  </div>
+</div>
+
 <script>
-let token = null, profile = null, lastField = null;
+let token = null, profile = null, editingId = null, lastField = null;
 const $ = (id) => document.getElementById(id);
+const NL = String.fromCharCode(10);
 document.addEventListener("focusin", (e) => {
-  if (e.target.matches("input,textarea")) lastField = e.target;
+  if (e.target.matches("#cTitle,#cBody")) lastField = e.target;
 });
+function richInto(el, text) {
+  el.textContent = "";
+  const re = /\\*\\*([^*]+)\\*\\*|\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g;
+  let last = 0, m;
+  while ((m = re.exec(text || ""))) {
+    el.append(document.createTextNode(text.slice(last, m.index)));
+    if (m[1] !== undefined) { const b = document.createElement("strong"); b.textContent = m[1]; el.append(b); }
+    else { const a = document.createElement("a"); a.href = m[3]; a.textContent = m[2]; a.target = "_blank"; a.rel = "noreferrer"; el.append(a); }
+    last = m.index + m[0].length;
+  }
+  el.append(document.createTextNode((text || "").slice(last)));
+}
+async function saveAll() {
+  const payload = { news: profile.news || [], hitokoto: $("hitokoto").value.trim(),
+    likes: $("likes").value.split(NL).map((x) => x.trim()).filter(Boolean),
+    dislikes: $("dislikes").value.split(NL).map((x) => x.trim()).filter(Boolean) };
+  const r = await fetch("/api/admin/save", { method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: JSON.stringify(payload) });
+  if (!r.ok) return false;
+  profile = (await r.json()).profile;
+  return true;
+}
+function closeMenus() { document.querySelectorAll(".menu").forEach((m) => m.remove()); }
+document.addEventListener("click", (e) => { if (!e.target.closest(".menu,.dots")) closeMenus(); });
+function renderTimeline() {
+  const box = $("timeline"); box.textContent = "";
+  const news = profile.news || [];
+  if (!news.length) { const d = document.createElement("div"); d.className = "empty"; d.textContent = "まだ投稿がありません"; box.append(d); }
+  news.forEach((n) => {
+    const post = document.createElement("article"); post.className = "post";
+    const img = document.createElement("img"); img.className = "avatar";
+    img.src = "https://unavatar.io/twitter/tunacat_rk"; img.alt = "";
+    const main = document.createElement("div"); main.className = "post-main";
+    const head = document.createElement("div"); head.className = "post-head";
+    const name = document.createElement("span"); name.className = "post-name"; name.textContent = "天音澪";
+    const date = document.createElement("span"); date.className = "post-date"; date.textContent = n.date || "";
+    const dots = document.createElement("button"); dots.type = "button"; dots.className = "icon-btn dots";
+    dots.textContent = "…"; dots.setAttribute("aria-label", "メニュー");
+    dots.onclick = () => {
+      const was = post.querySelector(".menu"); closeMenus(); if (was) return;
+      const menu = document.createElement("div"); menu.className = "menu";
+      const edit = document.createElement("button"); edit.type = "button"; edit.textContent = "編集";
+      edit.onclick = () => { closeMenus(); openCompose(n); };
+      const del = document.createElement("button"); del.type = "button"; del.className = "danger"; del.textContent = "削除";
+      del.onclick = async () => {
+        closeMenus();
+        if (!confirm("この投稿を削除しますか？")) return;
+        profile.news = (profile.news || []).filter((x) => x !== n);
+        if (await saveAll()) renderTimeline();
+        else { $("saveMsg").textContent = "削除できませんでした。ログインし直してください。"; }
+      };
+      menu.append(edit, del); post.append(menu);
+    };
+    head.append(name, date, dots);
+    const title = document.createElement("div"); title.className = "post-title"; richInto(title, n.title || "");
+    main.append(head, title);
+    if (n.body) { const body = document.createElement("div"); body.className = "post-body"; richInto(body, n.body); main.append(body); }
+    post.append(img, main); box.append(post);
+  });
+  $("hitokoto").value = profile.hitokoto || "";
+  $("likes").value = (profile.likes || []).join(NL);
+  $("dislikes").value = (profile.dislikes || []).join(NL);
+}
+function todayStr() {
+  const t = new Date(), pad = (x) => String(x).padStart(2, "0");
+  return t.getFullYear() + "-" + pad(t.getMonth() + 1) + "-" + pad(t.getDate());
+}
+function openCompose(n) {
+  editingId = n ? (n.id || null) : null;
+  $("cTitle").value = n ? (n.title || "") : "";
+  $("cBody").value = n ? (n.body || "") : "";
+  $("cDate").value = n && n.date ? n.date.replaceAll(".", "-").slice(0, 10) : todayStr();
+  $("composeSave").textContent = n ? "保存する" : "ポストする";
+  $("composeMsg").textContent = "";
+  $("composeView").hidden = false;
+  setTimeout(() => $(n ? "cBody" : "cTitle").focus(), 50);
+}
+$("newPost").onclick = () => openCompose(null);
+$("composeClose").onclick = () => { $("composeView").hidden = true; };
+$("composeSave").onclick = async () => {
+  const title = $("cTitle").value.trim(), body = $("cBody").value.trim();
+  if (!title && !body) { $("composeMsg").textContent = "タイトルか本文を書いてね。"; return; }
+  const post = { id: editingId || ("n" + Date.now()),
+    date: ($("cDate").value || todayStr()).replaceAll("-", "."), title, body };
+  const news = profile.news || [];
+  const idx = editingId ? news.findIndex((x) => x.id === editingId) : -1;
+  if (idx >= 0) news[idx] = post; else news.unshift(post);
+  profile.news = news;
+  $("composeSave").disabled = true;
+  const ok = await saveAll();
+  $("composeSave").disabled = false;
+  if (!ok) { $("composeMsg").textContent = "保存できませんでした。ログインし直してください。"; return; }
+  $("composeView").hidden = true; renderTimeline();
+};
 function wrapSelection(before, after, placeholder) {
-  const el = lastField; if (!el) return;
+  const el = lastField || $("cBody");
   const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a;
   const sel = el.value.slice(a, b) || placeholder;
   el.value = el.value.slice(0, a) + before + sel + after + el.value.slice(b);
   el.focus(); el.setSelectionRange(a + before.length, a + before.length + sel.length);
-  el.dispatchEvent(new Event("input", { bubbles: true }));
 }
 $("boldBtn").onclick = () => wrapSelection("**", "**", "太字");
 $("linkBtn").onclick = () => {
   const url = prompt("リンク先URL", "https://"); if (!url) return;
   wrapSelection("[", "](" + url + ")", "リンク");
 };
-function richInto(el, text) {
-  el.textContent = "";
-  const re = /\\*\\*([^*]+)\\*\\*|\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)/g;
-  let last = 0, m;
-  while ((m = re.exec(text))) {
-    el.append(document.createTextNode(text.slice(last, m.index)));
-    if (m[1] !== undefined) { const b = document.createElement("strong"); b.textContent = m[1]; el.append(b); }
-    else { const a = document.createElement("a"); a.href = m[3]; a.textContent = m[2]; a.target = "_blank"; a.rel = "noreferrer"; el.append(a); }
-    last = m.index + m[0].length;
-  }
-  el.append(document.createTextNode(text.slice(last)));
-}
-function newsCard(n) {
-  const card = document.createElement("div"); card.className = "card"; card.dataset.id = n.id || ("n" + Date.now());
-  const date = document.createElement("input"); date.type = "date"; date.className = "n-date";
-  date.value = (n.date || "").replaceAll(".", "-").slice(0, 10);
-  const title = document.createElement("input"); title.className = "n-title"; title.placeholder = "タイトル"; title.value = n.title || "";
-  const body = document.createElement("textarea"); body.className = "n-body"; body.rows = 4;
-  body.placeholder = "本文（空でもOK）"; body.value = n.body || "";
-  const preview = document.createElement("div"); preview.className = "preview";
-  const update = () => { preview.textContent = ""; const t = document.createElement("div"); richInto(t, title.value);
-    const b = document.createElement("div"); richInto(b, body.value); preview.append(t, b); };
-  title.oninput = update; body.oninput = update; update();
-  const del = document.createElement("button"); del.type = "button"; del.className = "danger"; del.textContent = "この投稿を削除";
-  del.onclick = () => { if (confirm("この投稿を削除しますか？")) card.remove(); };
-  const dl = document.createElement("label"); dl.textContent = "日付"; dl.append(date);
-  const tl = document.createElement("label"); tl.textContent = "タイトル"; tl.append(title);
-  const bl = document.createElement("label"); bl.textContent = "本文"; bl.append(body);
-  const row = document.createElement("div"); row.className = "row"; row.append(del);
-  card.append(dl, tl, bl, preview, row);
-  return card;
-}
-function renderEditor() {
-  $("newsList").textContent = "";
-  (profile.news || []).forEach((n) => $("newsList").append(newsCard(n)));
-  $("hitokoto").value = profile.hitokoto || "";
-  $("likes").value = (profile.likes || []).join("\\n");
-  $("dislikes").value = (profile.dislikes || []).join("\\n");
-}
-$("addNews").onclick = () => {
-  const today = new Date(); const pad = (x) => String(x).padStart(2, "0");
-  const card = newsCard({ id: "n" + Date.now(), date: today.getFullYear() + "-" + pad(today.getMonth() + 1) + "-" + pad(today.getDate()), title: "", body: "" });
-  $("newsList").prepend(card); card.querySelector(".n-title").focus();
-};
 $("logout").onclick = () => location.reload();
+$("saveProfile").onclick = async () => {
+  $("saveMsg").textContent = "保存中…";
+  $("saveMsg").textContent = (await saveAll()) ? "保存しました。" : "保存できませんでした。ログインし直してください。";
+  renderTimeline();
+};
 $("loginForm").onsubmit = async (e) => {
   e.preventDefault(); $("loginMsg").textContent = "ログイン中…";
-  const r = await fetch("/api/admin/login", { method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ user: $("user").value, pass: $("pass").value }) });
-  if (!r.ok) { $("loginMsg").textContent = "ログインできませんでした。"; return; }
-  const data = await r.json(); token = data.token; profile = data.profile;
-  $("pass").value = ""; $("loginView").hidden = true; $("editorView").hidden = false; renderEditor();
-};
-$("save").onclick = async () => {
-  const news = [...document.querySelectorAll("#newsList .card")].map((card) => ({
-    id: card.dataset.id,
-    date: card.querySelector(".n-date").value.replaceAll("-", "."),
-    title: card.querySelector(".n-title").value.trim(),
-    body: card.querySelector(".n-body").value.trim(),
-  })).filter((n) => n.title || n.body);
-  const payload = { news, hitokoto: $("hitokoto").value.trim(),
-    likes: $("likes").value.split("\\n").map((x) => x.trim()).filter(Boolean),
-    dislikes: $("dislikes").value.split("\\n").map((x) => x.trim()).filter(Boolean) };
-  $("saveMsg").textContent = "保存中…";
-  const r = await fetch("/api/admin/save", { method: "POST",
-    headers: { "content-type": "application/json", authorization: "Bearer " + token },
-    body: JSON.stringify(payload) });
-  if (!r.ok) { $("saveMsg").textContent = "保存できませんでした。ログインし直してください。"; return; }
-  profile = (await r.json()).profile; renderEditor();
-  $("saveMsg").textContent = "保存しました。";
+  try {
+    const r = await fetch("/api/admin/login", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ user: $("user").value, pass: $("pass").value }) });
+    if (!r.ok) { $("loginMsg").textContent = "ログインできませんでした。"; return; }
+    const data = await r.json(); token = data.token; profile = data.profile;
+    $("pass").value = ""; $("loginView").hidden = true; $("editorView").hidden = false;
+    renderTimeline();
+  } catch (_) { $("loginMsg").textContent = "通信できませんでした。"; }
 };
 </script>
 </main></body></html>`;
