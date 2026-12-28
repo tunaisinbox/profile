@@ -174,42 +174,190 @@ function render(p) {
 </script></body></html>`;
 }
 
-const lines = (arr) => esc((arr || []).join("\n"));
 
-function renderAdmin(p) {
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)))
+  .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64urlDecode = (str) => {
+  str = str.replace(/-/g, "+").replace(/_/g, "/");
+  while (str.length % 4) str += "=";
+  return Uint8Array.from(atob(str), (c) => c.charCodeAt(0));
+};
+async function signToken(env) {
+  const payload = b64url(new TextEncoder().encode(JSON.stringify({ exp: Date.now() + 30 * 60 * 1000 })));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.ADMIN_PASSWORD),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+  return payload + "." + b64url(sig);
+}
+async function verifyToken(env, token) {
+  try {
+    if (!env.ADMIN_PASSWORD || !token) return false;
+    const [payload, sig] = token.split(".");
+    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.ADMIN_PASSWORD),
+      { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+    const ok = await crypto.subtle.verify("HMAC", key, b64urlDecode(sig), new TextEncoder().encode(payload));
+    if (!ok) return false;
+    const data = JSON.parse(new TextDecoder().decode(b64urlDecode(payload)));
+    return data.exp > Date.now();
+  } catch (_) { return false; }
+}
+const cleanList = (v) => (Array.isArray(v) ? v : []).slice(0, 50)
+  .map((x) => String(x || "").trim().slice(0, 100)).filter(Boolean);
+const cleanNews = (v) => (Array.isArray(v) ? v : []).slice(0, 100).map((n, i) => ({
+  id: String(n?.id || ("n" + Date.now() + "-" + i)).slice(0, 60),
+  date: String(n?.date || "").trim().slice(0, 20),
+  title: String(n?.title || "").trim().slice(0, 200),
+  body: String(n?.body || "").trim().slice(0, 2000),
+})).filter((n) => n.title || n.body);
+
+function adminPage() {
   return `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>admin</title>
 <style>
-  body{margin:0;color:#eef2ff;background:#060b1a;
+  *{box-sizing:border-box}
+  body{margin:0;color:#eef2ff;background:linear-gradient(160deg,#060b1a,#0a1230 55%,#060b1a);min-height:100vh;
   font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif}
-  main{max-width:640px;margin:0 auto;padding:48px 20px}
-  label{display:block;margin-top:20px;color:#8ab4ff;font-size:13px;letter-spacing:.2em}
-  input,textarea{width:100%;margin-top:8px;padding:12px;border-radius:12px;box-sizing:border-box;
-  border:1px solid rgba(160,190,255,.3);background:rgba(16,26,54,.5);color:#eef2ff}
-  button{margin-top:24px;padding:13px 28px;border-radius:999px;border:0;
-  background:#2b4c9b;color:#fff;font-weight:600;cursor:pointer}
+  main{max-width:720px;margin:0 auto;padding:48px 20px 80px}
+  h1{letter-spacing:.2em;font-weight:600}
+  label{display:block;margin-top:18px;color:#8ab4ff;font-size:13px;letter-spacing:.2em}
+  input,textarea{width:100%;margin-top:8px;padding:12px;border-radius:12px;
+  border:1px solid rgba(160,190,255,.3);background:rgba(16,26,54,.55);color:#eef2ff;font:inherit}
+  textarea{line-height:1.6}
+  button{padding:11px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.25);
+  background:rgba(43,76,155,.85);color:#fff;font-weight:600;cursor:pointer}
+  button.ghost{background:rgba(16,26,54,.5)}
+  button.danger{background:rgba(120,30,45,.75)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+  .card{margin-top:18px;padding:20px;border-radius:20px;border:1px solid rgba(160,190,255,.22);
+  background:rgba(16,26,54,.42);backdrop-filter:blur(12px)}
+  .hint{color:#9db4e8;font-size:13px;line-height:1.7}
+  .msg{margin-top:16px;color:#a8c8ff;min-height:1.4em}
+  .preview{margin-top:12px;padding:14px;border-radius:14px;background:rgba(6,11,26,.55);line-height:1.7;white-space:pre-wrap}
+  .preview a{color:#8ab4ff}
+  [hidden]{display:none!important}
 </style></head><body><main>
 <h1>admin</h1>
-<form method="POST" action="/admin">
-  <label>一言<input name="hitokoto" value="${esc(p.hitokoto || "")}"></label>
-  <label>好きなもの（1行に1つ）<textarea name="likes" rows="5">${lines(p.likes)}</textarea></label>
-  <label>嫌いなもの（1行に1つ）<textarea name="dislikes" rows="5">${lines(p.dislikes)}</textarea></label>
-  <label>お知らせ（日付 | タイトル、1行に1つ）<textarea name="news" rows="5">${esc((p.news||[]).map(n=>n.date+" | "+n.title).join("\n"))}</textarea></label>
-  <button>保存</button>
-</form>
-</main></body></html>`;
+<section id="loginView">
+  <p class="hint">ログインはこの画面だけ有効です。リロードすると、もう一度ログインが必要です。</p>
+  <form id="loginForm">
+    <label>ユーザー名<input id="user" autocomplete="username" value="admin"></label>
+    <label>パスワード<input id="pass" type="password" autocomplete="current-password"></label>
+    <div class="row"><button>ログイン</button></div>
+    <div class="msg" id="loginMsg"></div>
+  </form>
+</section>
+<section id="editorView" hidden>
+  <div class="row" style="justify-content:space-between">
+    <strong>お知らせ</strong>
+    <span><button class="ghost" id="addNews" type="button">＋ 新規投稿</button>
+    <button class="ghost" id="logout" type="button">ログアウト</button></span>
+  </div>
+  <p class="hint">太字は **文字**、リンクは [文字](https://example.com) と書けます。タイトルにも本文にも使えます。</p>
+  <div class="row">
+    <button class="ghost" id="boldBtn" type="button">太字にする</button>
+    <button class="ghost" id="linkBtn" type="button">リンクにする</button>
+  </div>
+  <div id="newsList"></div>
+  <label>一言<input id="hitokoto"></label>
+  <label>好きなもの（1行に1つ）<textarea id="likes" rows="4"></textarea></label>
+  <label>嫌いなもの（1行に1つ）<textarea id="dislikes" rows="4"></textarea></label>
+  <div class="row"><button id="save" type="button">保存する</button></div>
+  <div class="msg" id="saveMsg"></div>
+</section>
+<script>
+let token = null, profile = null, lastField = null;
+const $ = (id) => document.getElementById(id);
+document.addEventListener("focusin", (e) => {
+  if (e.target.matches("input,textarea")) lastField = e.target;
+});
+function wrapSelection(before, after, placeholder) {
+  const el = lastField; if (!el) return;
+  const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a;
+  const sel = el.value.slice(a, b) || placeholder;
+  el.value = el.value.slice(0, a) + before + sel + after + el.value.slice(b);
+  el.focus(); el.setSelectionRange(a + before.length, a + before.length + sel.length);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
 }
-
-function checkBasicAuth(request, env) {
-  const header = request.headers.get("authorization") || "";
-  if (!header.startsWith("Basic ")) return false;
-  try {
-    const [user, pass] = atob(header.slice(6)).split(/:(.*)/s).slice(0, 2);
-    return user === (env.ADMIN_USER || "admin") &&
-      !!env.ADMIN_PASSWORD && pass === env.ADMIN_PASSWORD;
-  } catch (_) { return false; }
+$("boldBtn").onclick = () => wrapSelection("**", "**", "太字");
+$("linkBtn").onclick = () => {
+  const url = prompt("リンク先URL", "https://"); if (!url) return;
+  wrapSelection("[", "](" + url + ")", "リンク");
+};
+function richInto(el, text) {
+  el.textContent = "";
+  const re = /\*\*([^*]+)\*\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+  let last = 0, m;
+  while ((m = re.exec(text))) {
+    el.append(document.createTextNode(text.slice(last, m.index)));
+    if (m[1] !== undefined) { const b = document.createElement("strong"); b.textContent = m[1]; el.append(b); }
+    else { const a = document.createElement("a"); a.href = m[3]; a.textContent = m[2]; a.target = "_blank"; a.rel = "noreferrer"; el.append(a); }
+    last = m.index + m[0].length;
+  }
+  el.append(document.createTextNode(text.slice(last)));
+}
+function newsCard(n) {
+  const card = document.createElement("div"); card.className = "card"; card.dataset.id = n.id || ("n" + Date.now());
+  const date = document.createElement("input"); date.type = "date"; date.className = "n-date";
+  date.value = (n.date || "").replaceAll(".", "-").slice(0, 10);
+  const title = document.createElement("input"); title.className = "n-title"; title.placeholder = "タイトル"; title.value = n.title || "";
+  const body = document.createElement("textarea"); body.className = "n-body"; body.rows = 4;
+  body.placeholder = "本文（空でもOK）"; body.value = n.body || "";
+  const preview = document.createElement("div"); preview.className = "preview";
+  const update = () => { preview.textContent = ""; const t = document.createElement("div"); richInto(t, title.value);
+    const b = document.createElement("div"); richInto(b, body.value); preview.append(t, b); };
+  title.oninput = update; body.oninput = update; update();
+  const del = document.createElement("button"); del.type = "button"; del.className = "danger"; del.textContent = "この投稿を削除";
+  del.onclick = () => { if (confirm("この投稿を削除しますか？")) card.remove(); };
+  const dl = document.createElement("label"); dl.textContent = "日付"; dl.append(date);
+  const tl = document.createElement("label"); tl.textContent = "タイトル"; tl.append(title);
+  const bl = document.createElement("label"); bl.textContent = "本文"; bl.append(body);
+  const row = document.createElement("div"); row.className = "row"; row.append(del);
+  card.append(dl, tl, bl, preview, row);
+  return card;
+}
+function renderEditor() {
+  $("newsList").textContent = "";
+  (profile.news || []).forEach((n) => $("newsList").append(newsCard(n)));
+  $("hitokoto").value = profile.hitokoto || "";
+  $("likes").value = (profile.likes || []).join("\n");
+  $("dislikes").value = (profile.dislikes || []).join("\n");
+}
+$("addNews").onclick = () => {
+  const today = new Date(); const pad = (x) => String(x).padStart(2, "0");
+  const card = newsCard({ id: "n" + Date.now(), date: today.getFullYear() + "-" + pad(today.getMonth() + 1) + "-" + pad(today.getDate()), title: "", body: "" });
+  $("newsList").prepend(card); card.querySelector(".n-title").focus();
+};
+$("logout").onclick = () => location.reload();
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault(); $("loginMsg").textContent = "ログイン中…";
+  const r = await fetch("/api/admin/login", { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ user: $("user").value, pass: $("pass").value }) });
+  if (!r.ok) { $("loginMsg").textContent = "ログインできませんでした。"; return; }
+  const data = await r.json(); token = data.token; profile = data.profile;
+  $("pass").value = ""; $("loginView").hidden = true; $("editorView").hidden = false; renderEditor();
+};
+$("save").onclick = async () => {
+  const news = [...document.querySelectorAll("#newsList .card")].map((card) => ({
+    id: card.dataset.id,
+    date: card.querySelector(".n-date").value.replaceAll("-", "."),
+    title: card.querySelector(".n-title").value.trim(),
+    body: card.querySelector(".n-body").value.trim(),
+  })).filter((n) => n.title || n.body);
+  const payload = { news, hitokoto: $("hitokoto").value.trim(),
+    likes: $("likes").value.split("\n").map((x) => x.trim()).filter(Boolean),
+    dislikes: $("dislikes").value.split("\n").map((x) => x.trim()).filter(Boolean) };
+  $("saveMsg").textContent = "保存中…";
+  const r = await fetch("/api/admin/save", { method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    body: JSON.stringify(payload) });
+  if (!r.ok) { $("saveMsg").textContent = "保存できませんでした。ログインし直してください。"; return; }
+  profile = (await r.json()).profile; renderEditor();
+  $("saveMsg").textContent = "保存しました。";
+};
+</script>
+</main></body></html>`;
 }
 
 export default {
@@ -222,31 +370,34 @@ export default {
     } catch (_) { /* fall back silently */ }
 
     if (url.pathname === "/admin") {
-      if (!checkBasicAuth(request, env)) {
-        return new Response("Authentication required", {
-          status: 401,
-          headers: { "www-authenticate": 'Basic realm="admin", charset="UTF-8"' },
-        });
-      }
-      if (request.method === "POST") {
-        const form = await request.formData();
-        const split = (v) => String(v || "").split("\n").map(s => s.trim()).filter(Boolean);
-        profile = { ...profile,
-          hitokoto: String(form.get("hitokoto") || ""),
-          likes: split(form.get("likes")),
-          dislikes: split(form.get("dislikes")),
-          news: split(form.get("news")).map(line => {
-            const [date, ...rest] = line.split("|").map(s => s.trim());
-            return { date, title: rest.join(" | ") };
-          }),
-        };
-        await env.PROFILE_KV.put("profile", JSON.stringify(profile));
-        return Response.redirect(url.origin + "/", 303);
-      }
-      return new Response(renderAdmin(profile), {
-        headers: { "content-type": "text/html; charset=utf-8",
-          "cache-control": "no-store" },
+      return new Response(adminPage(), {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
       });
+    }
+    if (url.pathname === "/api/admin/login" && request.method === "POST") {
+      let data = {};
+      try { data = await request.json(); } catch (_) {}
+      const ok = !!env.ADMIN_PASSWORD &&
+        data.user === (env.ADMIN_USER || "admin") && data.pass === env.ADMIN_PASSWORD;
+      if (!ok) return Response.json({ error: "unauthorized" }, { status: 401 });
+      return Response.json({ token: await signToken(env), profile },
+        { headers: { "cache-control": "no-store" } });
+    }
+    if (url.pathname === "/api/admin/save" && request.method === "POST") {
+      const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!(await verifyToken(env, token))) {
+        return Response.json({ error: "unauthorized" }, { status: 401 });
+      }
+      let data = {};
+      try { data = await request.json(); } catch (_) {}
+      profile = { ...profile,
+        hitokoto: String(data.hitokoto || "").trim().slice(0, 200),
+        likes: cleanList(data.likes),
+        dislikes: cleanList(data.dislikes),
+        news: cleanNews(data.news),
+      };
+      await env.PROFILE_KV.put("profile", JSON.stringify(profile));
+      return Response.json({ profile }, { headers: { "cache-control": "no-store" } });
     }
     if (url.pathname === "/api/profile") {
       return Response.json(profile, {
