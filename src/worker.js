@@ -55,11 +55,11 @@ function render(p) {
 <title>${esc(p.name)}</title>
 <link rel="preload" as="video" href="https://cdn-nekobox.cc.cd/files/1798485859176-13720434_3840_2160_60fps.mp4">
 <style>
-  *{box-sizing:border-box} body{margin:0;min-height:100vh;color:#eef2ff;
+  *{box-sizing:border-box;-webkit-user-select:none;user-select:none} body{margin:0;min-height:100vh;color:#eef2ff;
   font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;
   background:radial-gradient(1200px 800px at 80% -10%,#1b2a52,transparent),
   linear-gradient(160deg,#060b1a,#0a1230 55%,#060b1a);}
-  .bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+  .bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
   .bg-shade{position:fixed;inset:0;z-index:-1;
   background:linear-gradient(180deg,rgba(6,11,26,.45),rgba(6,11,26,.78))}
   main{max-width:760px;margin:0 auto;padding:12vh 24px 64px}
@@ -107,6 +107,8 @@ function render(p) {
   const v = document.getElementById("bgv"), l = document.getElementById("loader");
   const done = () => l.classList.add("done");
   v.addEventListener("canplay", done, { once: true });
+  v.play().catch(() => {});
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
   setTimeout(done, 4000);
 </script></body></html>`;
 }
@@ -141,6 +143,8 @@ function adminPage(p) {
   const v = document.getElementById("bgv"), l = document.getElementById("loader");
   const done = () => l.classList.add("done");
   v.addEventListener("canplay", done, { once: true });
+  v.play().catch(() => {});
+  document.addEventListener("contextmenu", (e) => e.preventDefault());
   setTimeout(done, 4000);
 </script></body></html>`;
 }
