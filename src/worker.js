@@ -7,6 +7,8 @@ const FALLBACK = {
   name: "天音澪",
   reading: "あまね みお",
   tagline: "",
+  gender: "",
+  details: "",
   links: [
     { label: "nekobox.jp", url: "https://nekobox.jp",
       icon: "https://unavatar.io/nekobox.jp" },
@@ -210,7 +212,7 @@ const cleanNews = (v) => (Array.isArray(v) ? v : []).slice(0, 100).map((n, i) =>
   body: String(n?.body || "").trim().slice(0, 2000),
 })).filter((n) => n.title || n.body);
 
-function adminPage() {
+function adminPage(token, profile) {
   return `<!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -272,18 +274,7 @@ function adminPage() {
   .toolbar input[type=date]{width:auto;margin:0;padding:8px 10px;border:0;background:transparent;color:#8ab4ff}
   .profile-box{border-top:1px solid rgba(160,190,255,.14)}
 </style></head><body><main>
-<section id="loginView">
-  <h1 style="letter-spacing:.2em">admin</h1>
-  <p class="hint">ログインはこの画面だけ有効です。リロードすると、もう一度ログインが必要です。</p>
-  <form id="loginForm">
-    <label>ユーザー名<input id="user" autocomplete="username" value="admin"></label>
-    <label>パスワード<input id="pass" type="password" autocomplete="current-password"></label>
-    <div style="margin-top:22px"><button class="pill">ログイン</button></div>
-    <div class="msg" id="loginMsg"></div>
-  </form>
-</section>
-
-<div id="editorView" hidden>
+<div id="editorView">
   <div class="topbar">
     <button class="icon-btn" id="logout" type="button" aria-label="ログアウト">×</button>
     <strong>お知らせ</strong>
@@ -293,6 +284,10 @@ function adminPage() {
   <div id="timeline"></div>
   <section class="profile-box">
     <strong>プロフィール</strong>
+    <label>名前<input id="pName"></label>
+    <label>読み<input id="pReading"></label>
+    <label>性別<input id="pGender" placeholder="自由に書いてね"></label>
+    <label>詳細<textarea id="pDetails" rows="5" placeholder="自己紹介など"></textarea></label>
     <label>一言<input id="hitokoto"></label>
     <label>好きなもの（1行に1つ）<textarea id="likes" rows="3"></textarea></label>
     <label>嫌いなもの（1行に1つ）<textarea id="dislikes" rows="3"></textarea></label>
@@ -325,8 +320,9 @@ function adminPage() {
   </div>
 </div>
 
+<script>window.__ADMIN__ = ${JSON.stringify({ token, profile }).replace(/</g, "\\u003c")};</script>
 <script>
-let token = null, profile = null, editingId = null, lastField = null;
+let token = window.__ADMIN__.token, profile = window.__ADMIN__.profile, editingId = null, lastField = null;
 const $ = (id) => document.getElementById(id);
 const NL = String.fromCharCode(10);
 document.addEventListener("focusin", (e) => {
@@ -345,7 +341,9 @@ function richInto(el, text) {
   el.append(document.createTextNode((text || "").slice(last)));
 }
 async function saveAll() {
-  const payload = { news: profile.news || [], hitokoto: $("hitokoto").value.trim(),
+  const payload = { news: profile.news || [], name: $("pName").value.trim(),
+    reading: $("pReading").value.trim(), gender: $("pGender").value.trim(),
+    details: $("pDetails").value.trim(), hitokoto: $("hitokoto").value.trim(),
     likes: $("likes").value.split(NL).map((x) => x.trim()).filter(Boolean),
     dislikes: $("dislikes").value.split(NL).map((x) => x.trim()).filter(Boolean) };
   const r = await fetch("/api/admin/save", { method: "POST",
@@ -392,6 +390,10 @@ function renderTimeline() {
     if (n.body) { const body = document.createElement("div"); body.className = "post-body"; richInto(body, n.body); main.append(body); }
     post.append(img, main); box.append(post);
   });
+  $("pName").value = profile.name || "";
+  $("pReading").value = profile.reading || "";
+  $("pGender").value = profile.gender || "";
+  $("pDetails").value = profile.details || "";
   $("hitokoto").value = profile.hitokoto || "";
   $("likes").value = (profile.likes || []).join(NL);
   $("dislikes").value = (profile.dislikes || []).join(NL);
@@ -439,24 +441,65 @@ $("linkBtn").onclick = () => {
   const url = prompt("リンク先URL", "https://"); if (!url) return;
   wrapSelection("[", "](" + url + ")", "リンク");
 };
-$("logout").onclick = () => location.reload();
+$("logout").onclick = () => { location.href = "/"; };
 $("saveProfile").onclick = async () => {
   $("saveMsg").textContent = "保存中…";
   $("saveMsg").textContent = (await saveAll()) ? "保存しました。" : "保存できませんでした。ログインし直してください。";
   renderTimeline();
 };
-$("loginForm").onsubmit = async (e) => {
-  e.preventDefault(); $("loginMsg").textContent = "ログイン中…";
-  try {
-    const r = await fetch("/api/admin/login", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ user: $("user").value, pass: $("pass").value }) });
-    if (!r.ok) { $("loginMsg").textContent = "ログインできませんでした。"; return; }
-    const data = await r.json(); token = data.token; profile = data.profile;
-    $("pass").value = ""; $("loginView").hidden = true; $("editorView").hidden = false;
-    renderTimeline();
-  } catch (_) { $("loginMsg").textContent = "通信できませんでした。"; }
-};
+renderTimeline();
 </script>
+</main></body></html>`;
+}
+
+
+function checkBasicAuth(request, env) {
+  const header = request.headers.get("authorization") || "";
+  if (!header.startsWith("Basic ") || !env.ADMIN_PASSWORD) return false;
+  try {
+    const [user, pass] = atob(header.slice(6)).split(/:(.*)/s).slice(0, 2);
+    return user === (env.ADMIN_USER || "admin") && pass === env.ADMIN_PASSWORD;
+  } catch (_) { return false; }
+}
+const richHtml = (text) => esc(text || "")
+  .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+  .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+    '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+function newsPage(profile) {
+  const posts = (profile.news || []).map((n) => `
+    <article class="post">
+      <img class="avatar" src="https://unavatar.io/twitter/tunacat_rk" alt="">
+      <div class="main">
+        <div class="head"><span class="name">${esc(profile.name || "天音澪")}</span>
+        <span class="date">${esc(n.date || "")}</span></div>
+        <div class="title">${richHtml(n.title)}</div>
+        ${n.body ? `<div class="body">${richHtml(n.body)}</div>` : ""}
+      </div>
+    </article>`).join("");
+  return `<!doctype html>
+<html lang="ja" class="dark" style="color-scheme:dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お知らせ | ${esc(profile.name || "天音澪")}</title>
+<style>
+  *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
+  body{margin:0;color:#eef2ff;background:linear-gradient(160deg,#060b1a,#0a1230 55%,#060b1a);min-height:100vh;
+  font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif}
+  main{max-width:640px;margin:0 auto;padding-bottom:80px}
+  .topbar{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:14px 16px;
+  background:rgba(6,11,26,.82);backdrop-filter:blur(14px);border-bottom:1px solid rgba(160,190,255,.14)}
+  .topbar a{color:#eef2ff;text-decoration:none;font-size:20px;width:40px;height:40px;display:grid;place-items:center}
+  .post{display:flex;gap:12px;padding:16px;border-bottom:1px solid rgba(160,190,255,.12)}
+  .avatar{width:44px;height:44px;border-radius:50%;flex:none;object-fit:cover;background:#16264f}
+  .main{flex:1;min-width:0}
+  .head{display:flex;gap:8px;align-items:baseline}
+  .name{font-weight:700}.date{color:#8ea3cc;font-size:13px}
+  .title{margin-top:3px;font-size:16px;line-height:1.55;overflow-wrap:anywhere}
+  .body{margin-top:5px;color:#d7e2fb;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+  a{color:#8ab4ff}
+  .empty{padding:44px 16px;text-align:center;color:#8ea3cc}
+</style></head><body><main>
+  <div class="topbar"><a href="/" aria-label="戻る">←</a><strong>お知らせ</strong></div>
+  ${posts || '<div class="empty">まだ投稿がありません</div>'}
 </main></body></html>`;
 }
 
@@ -469,8 +512,21 @@ export default {
       if (raw) profile = { ...FALLBACK, ...JSON.parse(raw) };
     } catch (_) { /* fall back silently */ }
 
+    if (url.pathname === "/news") {
+      return new Response(newsPage(profile), {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=60" },
+      });
+    }
     if (url.pathname === "/admin") {
-      return new Response(adminPage(), {
+      if (!checkBasicAuth(request, env)) {
+        const realm = "admin-" + Date.now().toString(36);
+        return new Response("Authentication required", {
+          status: 401,
+          headers: { "www-authenticate": `Basic realm="${realm}", charset="UTF-8"`,
+            "cache-control": "no-store" },
+        });
+      }
+      return new Response(adminPage(await signToken(env), profile), {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
       });
     }
@@ -485,12 +541,16 @@ export default {
     }
     if (url.pathname === "/api/admin/save" && request.method === "POST") {
       const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-      if (!(await verifyToken(env, token))) {
+      if (!checkBasicAuth(request, env) && !(await verifyToken(env, token))) {
         return Response.json({ error: "unauthorized" }, { status: 401 });
       }
       let data = {};
       try { data = await request.json(); } catch (_) {}
       profile = { ...profile,
+        name: String(data.name || profile.name || "").trim().slice(0, 60),
+        reading: String(data.reading || "").trim().slice(0, 60),
+        gender: String(data.gender || "").trim().slice(0, 60),
+        details: String(data.details || "").trim().slice(0, 2000),
         hitokoto: String(data.hitokoto || "").trim().slice(0, 200),
         likes: cleanList(data.likes),
         dislikes: cleanList(data.dislikes),
