@@ -64,14 +64,14 @@ function render(p) {
   .bg-shade{position:fixed;inset:0;z-index:-1;
   background:linear-gradient(180deg,rgba(6,11,26,.45),rgba(6,11,26,.78))}
   .topbar{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:5;
-  display:flex;align-items:center;gap:8px;padding:8px 10px 8px 20px;border-radius:999px;
+  display:flex;align-items:center;gap:12px;padding:14px 18px 14px 26px;border-radius:999px;
   background:rgba(120,150,210,.14);backdrop-filter:blur(10px) saturate(1.8) brightness(1.15);
   -webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.15);
   border:1px solid rgba(255,255,255,.35);
   box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}
   .logo{font-weight:700;letter-spacing:.06em;margin-right:10px;white-space:nowrap}
   .topnav{display:flex;gap:2px}
-  .topnav a{color:#dbe6ff;text-decoration:none;font-size:14px;padding:7px 14px;border-radius:999px;white-space:nowrap;
+  .topnav a{color:#dbe6ff;text-decoration:none;font-size:14px;padding:9px 18px;border-radius:999px;white-space:nowrap;
   transition:background .3s,color .3s}
   .topnav a:first-child{background:rgba(138,180,255,.22);color:#fff}
   .topnav a:hover{background:rgba(255,255,255,.12)}
@@ -103,7 +103,13 @@ function render(p) {
   background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.09) 45%,transparent 60%);
   background-size:250% 100%;animation:shimmer 7s ease-in-out infinite}
   @keyframes shimmer{0%{background-position:120% 0}55%,100%{background-position:-120% 0}}
-  .topbar{transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+  .topbar,.card,nav a{--mx:50%;--my:0%}
+  .topbar::before,.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(220px circle at var(--mx) var(--my),rgba(255,255,255,.28),transparent 65%)}
+  .topbar{position:fixed;transition:transform .5s cubic-bezier(.34,1.8,.64,1)}
+  .topbar:active{transform:translateX(-50%) scale(1.04,.96)}
+  nav a:active{transform:scale(1.08,.94)}
+  .topbar:active,.card:active{box-shadow:0 14px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.35)}
   .topbar:hover{transform:translateX(-50%) scale(1.02)}
   nav a{display:inline-flex;align-items:center;gap:8px}
   nav img{border-radius:4px}
@@ -157,6 +163,13 @@ function render(p) {
     if (!document.hidden && v.paused) play();
   });
   document.addEventListener("contextmenu", (e) => e.preventDefault());
+  document.querySelectorAll(".topbar,.card,nav a").forEach((el) => {
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
+      el.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
+    });
+  });
   setTimeout(done, 4000);
 </script></body></html>`;
 }
