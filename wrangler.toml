@@ -7,7 +7,7 @@ compatibility_date = "2026-12-29"
 # then replace the id below. Do not commit real secrets.
 [[kv_namespaces]]
 binding = "PROFILE_KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "e15e30a92a194344947ecd55b02acb2c"
 
 # Optional custom domain, e.g. profile.nekobox.jp
 # routes = [{ pattern = "profile.nekobox.jp", custom_domain = true }]
