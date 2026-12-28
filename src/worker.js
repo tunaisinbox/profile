@@ -63,13 +63,19 @@ function render(p) {
   .bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
   .bg-shade{position:fixed;inset:0;z-index:-1;
   background:linear-gradient(180deg,rgba(6,11,26,.45),rgba(6,11,26,.78))}
-  .topbar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
-  padding:16px 28px;background:rgba(6,11,26,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border-bottom:1px solid rgba(160,190,255,.18)}
-  .logo{font-weight:700;letter-spacing:.06em}
-  .topnav{display:flex;gap:22px}
-  .topnav a{color:#dbe6ff;text-decoration:none;font-size:14px}
-  .topnav a:first-child{color:#8ab4ff;border-bottom:2px solid #8ab4ff;padding-bottom:3px}
+  .topbar{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:5;
+  display:flex;align-items:center;gap:8px;padding:8px 10px 8px 20px;border-radius:999px;
+  background:rgba(10,18,40,.42);backdrop-filter:blur(18px) saturate(1.4);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid rgba(190,215,255,.28);
+  box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+  .logo{font-weight:700;letter-spacing:.06em;margin-right:10px;white-space:nowrap}
+  .topnav{display:flex;gap:2px}
+  .topnav a{color:#dbe6ff;text-decoration:none;font-size:14px;padding:7px 14px;border-radius:999px;white-space:nowrap;
+  transition:background .3s,color .3s}
+  .topnav a:first-child{background:rgba(138,180,255,.22);color:#fff}
+  .topnav a:hover{background:rgba(255,255,255,.12)}
+  @media (max-width:640px){.logo{display:none}.topbar{top:12px;padding:6px}}
   main{max-width:760px;margin:0 auto;padding:0 24px 64px}
   .hero{scroll-snap-align:start;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
   .block{scroll-snap-align:start;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:80px 0}
@@ -94,72 +100,19 @@ function render(p) {
   nav img{border-radius:4px}
   footer{margin-top:56px;color:#7d90bd;font-size:13px;letter-spacing:.12em}
   @media (max-width:640px){
-    .topbar{padding:12px 16px}
-    .topnav{gap:14px}
-    .topnav a{font-size:13px}
-    .logo{font-size:14px}
-    main{padding:15vh 16px 48px}
-    h1{font-size:52px}
-    .card{padding:20px;margin-top:24px}
-    nav{gap:8px}
-    nav a{padding:10px 14px;font-size:14px}
-  }
-  #loader{position:fixed;inset:0;z-index:10;display:grid;place-items:center;
-  background:#060b1a;transition:opacity .8s ease}
-  #loader.done{opacity:0;pointer-events:none}
-  #loader .name{font-size:28px;letter-spacing:.35em;color:#eef2ff}
-  #loader .bar{width:160px;height:2px;margin:20px auto 0;background:rgba(138,180,255,.25);overflow:hidden}
-  #loader .bar i{display:block;height:100%;width:40%;background:#8ab4ff;animation:slide 1.1s ease-in-out infinite}
-  @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(400%)}}
-</style></head><body>
-<div id="loader"><div><div class="name">${esc(p.name)}</div><div class="bar"><i></i></div></div></div>
-<video class="bg-video" id="bgv" autoplay muted loop playsinline preload="auto"
-  src="https://cdn-nekobox.cc.cd/files/shibuya"></video>
-<div class="bg-shade"></div>
-<header class="topbar"><span class="logo">mio🐾nekobox.jp</span>
-<nav class="topnav"><a href="/">ホーム</a><a href="https://nekobox.jp">nekobox.jp</a><a href="https://sns.nekobox.jp/tunabox/">SNS</a></nav></header>
-<main>
-  <div class="hero"><h1>${esc(p.name)}</h1>
-  <div class="reading">${esc(p.reading)}</div>
-  <div class="scroll-cue">SCROLL<span>⌄⌄⌄</span></div></div>
-  ${p.tagline ? `<p>${esc(p.tagline)}</p>` : ""}
-  <div class="block"><section class="card"><h2>お知らせ</h2><ul>${news}</ul></section></div>
-  ${p.hitokoto ? `<section class="card"><h2>一言</h2><p>${esc(p.hitokoto)}</p></section>` : ""}
-  <div class="block"><section class="card"><h2>好きなもの</h2><ul>${list(p.likes)}</ul></section></div>
-  <div class="block"><section class="card"><h2>嫌いなもの</h2><ul>${list(p.dislikes)}</ul></section></div>
-  <nav>${links}</nav>
-  <footer>© ${esc(p.name)} — nekobox.jp</footer>
-</main>
-<script>
-  const v = document.getElementById("bgv"), l = document.getElementById("loader");
-  const done = () => l.classList.add("done");
-  v.addEventListener("canplay", done, { once: true });
-  const play = () => v.play().catch(() => {});
-  play();
-  v.addEventListener("ended", () => { v.currentTime = 0; play(); });
-  addEventListener("scroll", () => {
-    const y = Math.min(scrollY / 600, 1);
-    v.style.filter = "blur(" + (y * 14) + "px) brightness(" + (1 - y * .35) + ")";
-  }, { passive: true });
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && v.paused) play();
-  });
-  document.addEventListener("contextmenu", (e) => e.preventDefault());
-  setTimeout(done, 4000);
-</script></body></html>`;
-}
-
-
-function adminPage(p) {
-  const lines = (arr) => esc((arr || []).join("\n"));
-  return `<!doctype html>
-<html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>admin</title>
-<style>
-  html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
-  body{margin:0;min-height:100vh;color:#eef2ff;background:#060b1a;
-  font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif}
+    .topbar{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:5;
+  display:flex;align-items:center;gap:8px;padding:8px 10px 8px 20px;border-radius:999px;
+  background:rgba(10,18,40,.42);backdrop-filter:blur(18px) saturate(1.4);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid rgba(190,215,255,.28);
+  box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+  .logo{font-weight:700;letter-spacing:.06em;margin-right:10px;white-space:nowrap}
+  .topnav{display:flex;gap:2px}
+  .topnav a{color:#dbe6ff;text-decoration:none;font-size:14px;padding:7px 14px;border-radius:999px;white-space:nowrap;
+  transition:background .3s,color .3s}
+  .topnav a:first-child{background:rgba(138,180,255,.22);color:#fff}
+  .topnav a:hover{background:rgba(255,255,255,.12)}
+  @media (max-width:640px){.logo{display:none}.topbar{top:12px;padding:6px}}
   main{max-width:640px;margin:0 auto;padding:48px 20px}
   label{display:block;margin-top:20px;color:#8ab4ff;font-size:13px;letter-spacing:.2em}
   input,textarea{width:100%;margin-top:8px;padding:12px;border-radius:12px;box-sizing:border-box;
