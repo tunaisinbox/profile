@@ -65,9 +65,9 @@ function render(p) {
   background:linear-gradient(180deg,rgba(6,11,26,.45),rgba(6,11,26,.78))}
   .topbar{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:5;
   display:flex;align-items:center;gap:8px;padding:8px 10px 8px 20px;border-radius:999px;
-  background:rgba(10,18,40,.42);backdrop-filter:blur(18px) saturate(1.4);
-  -webkit-backdrop-filter:blur(18px) saturate(1.4);
-  border:1px solid rgba(190,215,255,.28);
+  background:rgba(120,150,210,.14);backdrop-filter:blur(10px) saturate(1.8) brightness(1.15);
+  -webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.15);
+  border:1px solid rgba(255,255,255,.35);
   box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}
   .logo{font-weight:700;letter-spacing:.06em;margin-right:10px;white-space:nowrap}
   .topnav{display:flex;gap:2px}
@@ -84,8 +84,8 @@ function render(p) {
   .scroll-cue{margin-top:48px;color:#cfe0ff;letter-spacing:.5em;font-size:12px}
   .scroll-cue span{display:block;margin-top:6px;letter-spacing:.2em;color:#8ab4ff}
   .card{margin-top:40px;padding:28px;border-radius:20px;
-  background:rgba(16,26,54,.42);border:1px solid rgba(160,190,255,.28);
-  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+  background:rgba(120,150,210,.12);border:1px solid rgba(255,255,255,.3);
+  backdrop-filter:blur(12px) saturate(180%) brightness(1.12);-webkit-backdrop-filter:blur(12px) saturate(180%) brightness(1.12);
   box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}
   h2{font-size:13px;letter-spacing:.3em;color:#8ab4ff;margin:0 0 16px;font-weight:600}
   ul{list-style:none;margin:0;padding:0} li{padding:10px 0;border-top:1px solid rgba(160,190,255,.14)}
@@ -93,7 +93,7 @@ function render(p) {
   .acts li span{color:#8ab4ff;margin-right:16px}
   nav{display:flex;gap:12px;flex-wrap:wrap;margin-top:40px}
   nav a{color:#eef2ff;text-decoration:none;padding:12px 20px;border-radius:999px;
-  background:rgba(16,26,54,.42);border:1px solid rgba(160,190,255,.28);
+  background:rgba(120,150,210,.12);border:1px solid rgba(255,255,255,.3);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
   nav a{transition:transform .45s cubic-bezier(.34,1.56,.64,1),border-color .3s,background .3s}
   nav a:hover{border-color:#8ab4ff;transform:scale(1.05)}
