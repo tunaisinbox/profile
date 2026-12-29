@@ -5,7 +5,7 @@ compatibility_date = "2025-12-01"
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/admin", "/news"]
+run_worker_first = ["/", "/api/*", "/admin", "/news"]
 
 [[kv_namespaces]]
 binding = "PROFILE_KV"

@@ -565,6 +565,10 @@ export default {
       });
     }
     if (url.pathname === "/" || url.pathname === "/index.html") {
+      if (request.method === "POST") {
+        return Response.redirect(url.origin + "/", 303);
+      }
+      if (env.ASSETS) return env.ASSETS.fetch(request);
       return new Response(render(profile), {
         headers: {
           "content-type": "text/html; charset=utf-8",
