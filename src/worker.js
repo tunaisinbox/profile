@@ -8,6 +8,7 @@ const FALLBACK = {
   reading: "あまね みお",
   tagline: "",
   gender: "",
+  age: "",
   details: "",
   links: [
     { label: "nekobox.jp", url: "https://nekobox.jp",
@@ -286,6 +287,7 @@ function adminPage(token, profile) {
     <strong>プロフィール</strong>
     <label>名前<input id="pName"></label>
     <label>読み<input id="pReading"></label>
+    <label>年齢<input id="pAge" placeholder="自由に書いてね"></label>
     <label>性別<input id="pGender" placeholder="自由に書いてね"></label>
     <label>詳細<textarea id="pDetails" rows="5" placeholder="自己紹介など"></textarea></label>
     <label>一言<input id="hitokoto"></label>
@@ -342,7 +344,7 @@ function richInto(el, text) {
 }
 async function saveAll() {
   const payload = { news: profile.news || [], name: $("pName").value.trim(),
-    reading: $("pReading").value.trim(), gender: $("pGender").value.trim(),
+    reading: $("pReading").value.trim(), age: $("pAge").value.trim(), gender: $("pGender").value.trim(),
     details: $("pDetails").value.trim(), hitokoto: $("hitokoto").value.trim(),
     likes: $("likes").value.split(NL).map((x) => x.trim()).filter(Boolean),
     dislikes: $("dislikes").value.split(NL).map((x) => x.trim()).filter(Boolean) };
@@ -392,6 +394,7 @@ function renderTimeline() {
   });
   $("pName").value = profile.name || "";
   $("pReading").value = profile.reading || "";
+  $("pAge").value = profile.age || "";
   $("pGender").value = profile.gender || "";
   $("pDetails").value = profile.details || "";
   $("hitokoto").value = profile.hitokoto || "";
@@ -549,6 +552,7 @@ export default {
       profile = { ...profile,
         name: String(data.name || profile.name || "").trim().slice(0, 60),
         reading: String(data.reading || "").trim().slice(0, 60),
+        age: String(data.age || "").trim().slice(0, 60),
         gender: String(data.gender || "").trim().slice(0, 60),
         details: String(data.details || "").trim().slice(0, 2000),
         hitokoto: String(data.hitokoto || "").trim().slice(0, 200),
