@@ -487,7 +487,11 @@ function newsPage(profile) {
   *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
   body{margin:0;color:#eef2ff;background:linear-gradient(160deg,#060b1a,#0a1230 55%,#060b1a);min-height:100vh;
   font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif}
-  main{max-width:640px;margin:0 auto;padding-bottom:80px}
+  main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding-bottom:80px;
+  background:rgba(6,11,26,.45);min-height:100vh}
+  .bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
+  .bg-shade{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(6,11,26,.45),rgba(6,11,26,.78))}
   .topbar{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:14px 16px;
   background:rgba(6,11,26,.82);backdrop-filter:blur(14px);border-bottom:1px solid rgba(160,190,255,.14)}
   .topbar a{color:#eef2ff;text-decoration:none;font-size:20px;width:40px;height:40px;display:grid;place-items:center}
@@ -500,7 +504,10 @@ function newsPage(profile) {
   .body{margin-top:5px;color:#d7e2fb;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
   a{color:#8ab4ff}
   .empty{padding:44px 16px;text-align:center;color:#8ea3cc}
-</style></head><body><main>
+</style></head><body>
+<video class="bg-video" src="https://cdn-nekobox.cc.cd/files/shibuya-h264.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto"></video>
+<div class="bg-shade"></div>
+<main>
   <div class="topbar"><a href="/" aria-label="戻る">←</a><strong>お知らせ</strong></div>
   ${posts || '<div class="empty">まだ投稿がありません</div>'}
 </main></body></html>`;
